@@ -1,0 +1,84 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  | =========                 |                                                 |
+  | \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+  |  \\    /   O peration     | Version:  2.3.0                                 |
+  |   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+  |    \\/     M anipulation  |                                                 |
+  \*---------------------------------------------------------------------------*/
+FoamFile
+{
+  version     2.0;
+  format      ascii;
+  class       dictionary;
+  location    "system";
+  object      setFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+//- water
+p1      1.01325e5;
+rho1    1053.017868;
+
+//- Postshock
+p2      2.2491870398417982e5;
+rho2    2.0479890425412015;
+u2      (496.8722455467289 0 0);
+
+//- Preshock
+p3      1.01325e5;
+rho3    1.176829268292;
+
+//- Interface location
+interloc 0.00815;
+//- Shock location
+shockloc 0.00315;
+
+//- Beta in degrees
+betaAngle 20.0; // angle from normal
+Beta #calc "degToRad($betaAngle)";
+
+//- Rotation matrix points
+p1x #calc "cos($Beta)";
+p1y #calc "(-1)*sin($Beta)";
+p2x #calc "sin($Beta)";
+p2y #calc "cos($Beta)";
+
+defaultFieldValues
+(
+    volVectorFieldValue U              (0 0 0)
+    volScalarFieldValue p              $p3
+    volScalarFieldValue rho.gas        $rho3
+    volScalarFieldValue alpha.fluid    0.0
+);
+
+regions
+(
+    rotatedBoxToCell
+    {
+        origin ($interloc 0 0);
+        i ($p1x $p1y 0);
+        j ($p2x $p2y 0);
+        k (0 0 1);
+	   
+        fieldValues
+        (
+            volScalarFieldValue p $p1
+	    volScalarFieldValue alpha.fluid 1.0
+            volScalarFieldValue rho.fluid $rho1
+        );
+    }
+    boxToCell
+    {
+        box (0.0 0 0) ($shockloc 0.09 0.001);
+
+        fieldValues
+        (
+            volScalarFieldValue p           $p2
+	    volScalarFieldValue rho.gas     $rho2
+	    volVectorFieldValue U           $u2
+            volScalarFieldValue alpha.fluid 0.0
+        );
+    }
+);
+
+// ************************************************************************* //

@@ -1,0 +1,64 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  Field          | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   Operation      |                                                 |
+|   \\  /    And            |                                                 |
+|    \\/     Manipulation   |                                                 |
+\*---------------------------------------------------------------------------*/
+
+FoamFile
+{
+    version      2.0;
+    format       ascii;
+    class        dictionary;
+    location     "system";
+    object       fvSchemes;
+}
+
+fluxScheme       HLLC;
+
+ddtSchemes
+{
+    default         Euler;
+    timeIntegrator  RK4SSP;
+}
+
+gradSchemes
+{
+    default         cellMDLimited leastSquares 0.7;
+}
+
+divSchemes
+{
+    default         none;
+    div(phi,U)      Gauss upwind; 
+    div(phi,alpha)  Gauss PLIC interfaceCompression vanLeer 2;
+    div(phi,e)      Gauss upwind;
+    
+   // Momentum diffusion
+    div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;
+
+}
+interpolationSchemes
+{
+    default         cubic;
+    reconstruct(alpha)      vanLeer;
+    reconstruct(rho)        upwind;
+    reconstruct(U)          upwind;
+    reconstruct(e)          upwind;
+    reconstruct(p)          upwind;
+    reconstruct(speedOfSound) upwind;
+}
+
+snGradSchemes
+{
+    default         corrected;
+}
+
+laplacianSchemes
+{
+    // If you need to specify the scheme for the viscous stress term:
+    laplacian((nuEff),U) Gauss linear corrected;
+    default             Gauss linear limited corrected 0.5;
+}
+// ************************************************************************* //
