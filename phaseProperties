@@ -1,0 +1,97 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2.3.0                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      phaseProperties;
+}
+
+phases (fluid gas);
+
+fluid
+{
+    type basic;
+
+    thermoType
+    {
+        transport   const;
+        thermo      eConst;
+        equationOfState stiffenedGas;
+    }
+
+    equationOfState
+    {
+        gamma       4.4;        // CHANGED (was 2.8)
+        a           3.0e8;      // CHANGED (was 8.5e8)
+    }
+
+    specie
+    {
+        molWeight    18.01528;  // CHANGED (was 3.08)
+    }
+
+    transport
+    {
+        mu              1e-3;   // CHANGED (was 0)
+        Pr              7;      // CHANGED (was 10)
+    }
+
+    thermodynamics
+    {
+        Cv          4180;       // CHANGED (was 1495)
+        Hf          0.0;
+    }
+
+    residualRho 1e-10;
+    residualAlpha 1e-6;
+}
+
+
+gas
+{
+    type basic;
+
+    thermoType
+    {
+        transport   sutherland;
+        thermo      eConst;
+        equationOfState perfectGas;
+    }
+
+    equationOfState
+    {
+        gamma           1.4;
+    }
+
+    specie
+    {
+        molWeight     28.97;
+    }
+
+    transport
+    {
+        Pr              0.71;
+        As              1.45720898542385E-06;
+        Ts              110.4;
+    }
+
+    thermodynamics
+    {
+        Cv          718;
+        Hf          0.0;
+    }
+
+    residualRho     1e-10;
+    residualAlpha   1e-6;
+}
+
+// ************************************************************************* //
